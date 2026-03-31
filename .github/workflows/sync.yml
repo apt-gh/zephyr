@@ -1,0 +1,33 @@
+name: Sync Pool Packages
+
+on:
+  repository_dispatch:
+    types: [sync]
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Suite to sync (e.g., noble)"
+        required: false
+      component:
+        description: "Component to sync (e.g., main)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sync packages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISPATCH_PAYLOAD: ${{ toJson(github.event.client_payload) }}
+          INPUT_SUITE: ${{ github.event.inputs.suite }}
+          INPUT_COMPONENT: ${{ github.event.inputs.component }}
+        run: python scripts/pool_sync.py
